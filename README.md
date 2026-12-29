@@ -40,21 +40,46 @@ Suppose two students each offer ₹500 for the same item. The first transaction 
 
 ## Tests
 
-Build the JAR first. Each suite starts its own server with an in-memory database. Leave ports 18187 and 18188 free.
+Build the JAR first. Each suite starts its own server and uses in-memory H2 by default. Leave ports 18187 and 18188 free.
 
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Simultaneous bids, minimum increments, seller restrictions, saved listings, chat privacy and WebSocket delivery |
 | `CLOCK_TEST=1 npm test` | Also checks the deadline extension and rejection after closing. Takes about 75 seconds. |
-| `npm run test:browser` | Desktop and mobile signup, photo upload, bidding and a conversation between two browser sessions. Refreshes both screenshots in `docs/`. |
+| `npm run test:browser` | Desktop and mobile signup, photo upload, bidding and private chat. Signs back in to check the watchlist, bids and messages. |
 
-The browser suite uses bundled Chromium on Linux. Set `CHROME` to a local Chrome executable to use another installation.
+The browser suite uses bundled Chromium on Linux. Set `CHROME` to a local Chrome executable to use another installation. Run `UPDATE_SCREENSHOTS=1 npm run test:browser` to replace the screenshots in `docs/`.
+
+## MySQL 8.4
+
+For a persistent local market, create a database named `bitsbids` and grant a local account access to it. Set the credentials in your shell and start the same JAR.
+
+```sh
+export SPRING_DATASOURCE_USERNAME=auction
+read -rs SPRING_DATASOURCE_PASSWORD
+export SPRING_DATASOURCE_PASSWORD
+SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:3306/bitsbids java -jar target/bitsbids-1.0.jar
+```
+
+For tests, give a test account access to two **empty, disposable** databases. The API tests use `bitsbids_api_test` and the browser tests use `bitsbids_browser_test`. Use the same credential variables with your test account. Create the databases before running the suites.
+
+```sql
+CREATE DATABASE bitsbids_api_test;
+CREATE DATABASE bitsbids_browser_test;
+```
+
+```sh
+BITSBIDS_MYSQL_PORT=3306 CLOCK_TEST=1 npm test
+BITSBIDS_MYSQL_PORT=3306 npm run test:browser
+```
+
+The tests leave records in MySQL so you can inspect them. Start with fresh test databases for each run. The server creates tables and seeds the sample auctions on first use.
 
 ## Scope
 
 This is a single-server demo. Use test credentials. Handles and bids are visible to other users. There’s no campus identity verification or payment processing. The app reloads the full catalog with each update, so a larger deployment would need pagination and separate image storage.
 
-The tested database is H2 in MySQL compatibility mode. The MySQL driver is included, but a MySQL server hasn’t been tested.
+Tested locally with H2 and MySQL Community Server 8.4.13.
 
 ## Credits
 
