@@ -1,0 +1,25 @@
+{
+  "name": "bitsbids",
+  "version": "1.0.0",
+  "description": "Real-time campus auctions",
+  "scripts": {
+    "build": "esbuild web/main.jsx --bundle --minify --loader:.woff2=file --loader:.woff=file --outdir=src/main/resources/static/assets",
+    "test": "node test.mjs",
+    "test:browser": "node smoke.mjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/dm-sans": "^6.0.1",
+    "@fontsource/space-grotesk": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3"
+  },
+  "private": true
+}
