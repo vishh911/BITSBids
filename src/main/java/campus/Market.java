@@ -128,9 +128,12 @@ public class Market implements WebSocketConfigurer, CommandLineRunner {
                 return;
             }
             // Read the price and clock only after obtaining the auction's row lock.
-            var rows=db.queryForList("select seller,price,leader,deadline from lots where id=? for update",id);
+            var rows=db.queryForList("select id,seller,price,leader,deadline from lots where id=? for update",id);
             check(!rows.isEmpty(),"Unknown listing");
             var item=rows.getFirst();
+            // MySQL's default collation also matches differently cased IDs.
+            // Keep the listing ID identical across offers, messages and saved items.
+            check(id.equals(item.get("id")), "Unknown listing");
             boolean owner=me.equals(item.get("seller"));
             switch(action) {
                 case "save" -> {

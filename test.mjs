@@ -66,6 +66,7 @@ try {
   await next.post("bid", { id, amount: 505 }, 400);
   await next.post("bid", { id, amount: 510 });
   assert.equal((await a.get()).offers.filter((o) => o.lot === id).length, 2);
+  await a.post("save", { id: "SAMPLE0" }, 400);
   await a.post("save", { id });
   assert.deepEqual((await a.get()).saved, [id]);
   await a.post("chat", { id, body: "Still available?" });
