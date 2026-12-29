@@ -1,3 +1,4 @@
+import { testDatabase, waitForMarket } from "./test-db.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -8,7 +9,7 @@ const server = spawn(
     "-jar",
     "target/bitsbids-1.0.jar",
     "--server.port=18187",
-    "--spring.datasource.url=jdbc:h2:mem:test;MODE=MySQL;DATABASE_TO_LOWER=TRUE",
+    "--spring.datasource.url=" + testDatabase("api"),
   ],
   { stdio: "inherit" },
 );
@@ -32,15 +33,7 @@ async function account(handle) {
   };
 }
 try {
-  for (let i = 0; i < 80; i++) {
-    if (
-      await fetch(root + "/api")
-        .then((r) => r.ok)
-        .catch(() => false)
-    )
-      break;
-    await sleep(250);
-  }
+  await waitForMarket(server, root);
   const [seller, a, b] = await Promise.all(
     ["seller", "alice", "bob"].map(account),
   );
