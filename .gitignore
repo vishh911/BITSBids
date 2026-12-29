@@ -1,0 +1,9 @@
+target/
+node_modules/
+data/
+src/main/resources/static/assets/
+*.log
+.env
+.DS_Store
+.idea/
+BITSBids.jar
